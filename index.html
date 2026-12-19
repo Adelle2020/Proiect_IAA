@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pătratul magic 3×3 | IAA</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header class="page-header">
+        <div>
+            <p>Inteligență artificială aplicată · Tema C32</p>
+
+            <h1>Pătratul magic 3×3</h1>
+
+            <p>
+                Compară căutarea exhaustivă cu eliminarea
+                configurațiilor invalide.
+            </p>
+        </div>
+
+        <button id="theme-toggle" class="theme-toggle" type="button">
+            Temă
+        </button>
+    </header>
+
+    <main>
+        <div class="layout">
+
+            <section class="panel">
+                <h2>Rezolvarea pătratului</h2>
+
+                <div class="controls">
+                    <label for="algorithm">Algoritm</label>
+
+                    <select id="algorithm">
+                        <option value="backtracking">
+                            Backtracking
+                        </option>
+
+                        <option value="brute-force">
+                            Brute Force
+                        </option>
+                    </select>
+
+                    <button id="run-button">
+                        Generează soluțiile
+                    </button>
+
+                    <button id="reset-button" class="secondary">
+                        Resetează
+                    </button>
+                </div>
+
+                <div id="magic-grid" class="magic-grid"
+                     aria-label="Pătratul magic și sumele pe linii">
+                </div>
+
+                <div class="simulation-controls">
+    <button id="play-button">
+        Pornește simularea
+    </button>
+
+    <button id="step-button" class="secondary">
+        Pas următor
+    </button>
+
+    <div class="speed-control">
+
+        <div class="speed-heading">
+            <label for="simulation-speed">
+                Pași pe actualizare
+            </label>
+
+            <output id="speed-output" for="simulation-speed">
+                25 · Normal
+            </output>
+        </div>
+
+        <input id="simulation-speed"
+            type="range"
+            min="0"
+            max="3"
+            step="1"
+            value="1"
+            list="speed-points">
+
+        <datalist id="speed-points">
+            <option value="0"></option>
+            <option value="1"></option>
+            <option value="2"></option>
+            <option value="3"></option>
+        </datalist>
+
+        <div class="speed-labels" aria-hidden="true">
+            <span>1</span>
+            <span>25</span>
+            <span>250</span>
+            <span>10.000</span>
+        </div>
+
+</div>
+</div>
+
+<div class="legend">
+    <span>
+        <i class="legend-dot active"></i> Plasare
+    </span>
+
+    <span>
+        <i class="legend-dot rejected"></i> Respingere
+    </span>
+
+    <span>
+        <i class="legend-dot removed"></i> Revenire
+    </span>
+</div>
+
+                <div class="diagonal-sums">
+                    <span>
+                        Diagonala principală:
+                        <strong id="main-diagonal">—</strong>
+                    </span>
+
+                    <span>
+                        Diagonala secundară:
+                        <strong id="secondary-diagonal">—</strong>
+                    </span>
+                </div>
+
+                <p id="status" role="status" class="status">
+                    Alege un algoritm și generează soluțiile.
+                </p>
+            </section>
+
+            <section class="panel">
+                <h2>Statistici</h2>
+
+                <dl class="statistics">
+                    <div>
+                        <dt>Încercări</dt>
+                        <dd id="attempts">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Configurații la cazul de bază</dt>
+                        <dd id="configurations">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Plasări respinse anticipat</dt>
+                        <dd id="rejected">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Soluții găsite</dt>
+                        <dd id="solution-count">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Timp de execuție (ms)</dt>
+                        <dd id="execution-time">—</dd>
+                    </div>
+                </dl>
+            </section>
+
+        </div>
+
+        <section class="panel solutions-panel">
+            <h2>Soluții generate</h2>
+
+            <p>
+                Selectează o soluție pentru a o afișa
+                în pătratul principal.
+            </p>
+
+            <div id="solutions" class="solutions-grid"></div>
+        </section>
+
+
+        <section class="panel solutions-panel">
+    <h2>Rotații și oglindiri</h2>
+
+    <div class="controls">
+        <label for="symmetry-base">Soluția de bază</label>
+
+        <select id="symmetry-base" disabled></select>
+    </div>
+
+    <p id="symmetry-status" role="status">
+        Generează toate soluțiile pentru a verifica simetriile.
+    </p>
+
+    <div id="symmetry-grid" class="symmetry-grid"></div>
+</section>
+
+<section class="panel solutions-panel">
+    <h2>Comparație algoritmi</h2>
+
+    <div class="controls">
+        <label for="comparison-repetitions">
+            Rulări pentru fiecare algoritm
+        </label>
+
+        <select id="comparison-repetitions">
+            <option value="1">1</option>
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+        </select>
+
+        <button id="compare-button">
+            Compară algoritmii
+        </button>
+    </div>
+
+    <p id="comparison-status" role="status">
+        Algoritmii sunt rulați fără animație pentru
+        măsurarea timpului de calcul.
+    </p>
+
+    <div id="comparison-results" hidden>
+
+        <p id="comparison-summary" class="status"></p>
+
+        <div class="comparison-table-wrapper">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Indicator</th>
+                        <th scope="col">Brute Force</th>
+                        <th scope="col">Backtracking</th>
+                    </tr>
+                </thead>
+
+                <tbody id="comparison-rows"></tbody>
+            </table>
+        </div>
+
+        <div id="comparison-charts"
+             class="comparison-charts">
+        </div>
+    </div>
+</section>
+
+
+    </main>
+
+</body>
+</html>
